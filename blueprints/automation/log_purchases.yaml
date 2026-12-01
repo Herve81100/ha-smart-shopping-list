@@ -1,0 +1,106 @@
+blueprint:
+  name: "Smart Shopping — Log Purchases to History"
+  description: >
+    Automatically logs every item checked off in your shopping list (`todo.*`)
+    into a dedicated purchase history list (`todo.*`) with today's date and
+    same-day deduplication. Strips frequency tags ([Weekly], [Monthly], [Hebdo],
+    [Mensuel]) so only the clean product note is archived.
+  domain: automation
+  homeassistant:
+    min_version: "2024.6.0"
+  input:
+    shopping_list:
+      name: Shopping list entity
+      description: Main Local To-do entity holding your catalog and active shopping list (e.g. todo.shopping).
+      selector:
+        entity:
+          filter:
+            domain: todo
+    history_list:
+      name: Purchase history entity
+      description: Dedicated Local To-do entity used as a purchase journal (e.g. todo.shopping_history).
+      selector:
+        entity:
+          filter:
+            domain: todo
+    completion_window_seconds:
+      name: Completion lookback window (seconds)
+      description: Only items completed within the last N seconds are logged when the active count drops.
+      default: 20
+      selector:
+        number:
+          min: 5
+          max: 120
+          unit_of_measurement: s
+
+variables:
+  shopping_list_entity: !input shopping_list
+  history_list_entity: !input history_list
+  window_seconds: !input completion_window_seconds
+
+triggers:
+  - trigger: state
+    entity_id: !input shopping_list
+
+conditions:
+  - condition: template
+    value_template: >
+      {{ trigger.from_state is not none
+         and trigger.to_state is not none
+         and trigger.from_state.state not in ['unavailable', 'unknown']
+         and trigger.to_state.state not in ['unavailable', 'unknown']
+         and (trigger.to_state.state | int(0)) < (trigger.from_state.state | int(0)) }}
+
+actions:
+  - action: todo.get_items
+    target:
+      entity_id: !input shopping_list
+    data:
+      status:
+        - completed
+    response_variable: done_items
+
+  - action: todo.get_items
+    target:
+      entity_id: !input history_list
+    data:
+      status:
+        - needs_action
+        - completed
+    response_variable: existing_hist
+
+  - variables:
+      today: "{{ now().strftime('%Y-%m-%d') }}"
+      new_purchases: >
+        {% set hist_items = existing_hist[history_list_entity]['items'] %}
+        {% set already = hist_items
+            | selectattr('due', 'defined')
+            | selectattr('due', 'eq', today)
+            | map(attribute='summary')
+            | list %}
+        {% set ns = namespace(items=[]) %}
+        {% for it in done_items[shopping_list_entity]['items'] %}
+          {% if it.completed is defined and it.completed %}
+            {% set age = (now() - as_datetime(it.completed)).total_seconds() %}
+            {% if age <= (window_seconds | int(20)) and it.summary not in already %}
+              {% set ns.items = ns.items + [it] %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.items }}
+
+  - repeat:
+      for_each: "{{ new_purchases }}"
+      sequence:
+        - action: todo.add_item
+          target:
+            entity_id: !input history_list
+          data:
+            item: "{{ repeat.item.summary }}"
+            due_date: "{{ today }}"
+            description: >
+              {{ (repeat.item.description | default('')
+                  | regex_replace('(?i)\\[(hebdo|mensuel|weekly|monthly)\\]', '')).strip() }}
+
+mode: queued
+max: 15

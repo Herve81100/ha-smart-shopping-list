@@ -1,0 +1,125 @@
+blueprint:
+  name: "Smart Shopping — Supermarket Arrival Reminder"
+  description: >
+    Sends a targeted mobile notification when a person arrives at any configured
+    supermarket zone, ONLY if at least one item remains on the shopping list.
+    Tapping the notification (or its action button) opens your shopping view directly.
+    Instantiate once per household member to target each person's phone.
+  domain: automation
+  homeassistant:
+    min_version: "2024.6.0"
+  input:
+    person_entity:
+      name: Person
+      description: The household member whose arrival triggers the reminder.
+      selector:
+        entity:
+          filter:
+            domain: person
+    store_zones:
+      name: Supermarket zones
+      description: One or more Home Assistant zones corresponding to your supermarkets.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            domain: zone
+    shopping_list:
+      name: Shopping list entity
+      description: Your main Local To-do shopping list (e.g. todo.shopping).
+      selector:
+        entity:
+          filter:
+            domain: todo
+    notify_service:
+      name: Mobile notify action
+      description: Full notify action for this person's phone (e.g. notify.mobile_app_my_phone).
+      default: notify.mobile_app_my_phone
+      selector:
+        text: {}
+    dashboard_path:
+      name: Dashboard view path
+      description: Lovelace URL path opened when tapping the notification (e.g. /dashboard-home/shopping).
+      default: /lovelace/shopping
+      selector:
+        text: {}
+    notification_title_prefix:
+      name: Notification title prefix
+      description: Prefix shown before the store name (e.g. "Shopping List" or "Liste de courses").
+      default: "Shopping List"
+      selector:
+        text: {}
+    open_button_label:
+      name: Action button label
+      description: Label on the notification button (e.g. "Open list" or "Ouvrir la liste").
+      default: "Open list"
+      selector:
+        text: {}
+    message_prefix:
+      name: Message prefix
+      description: Text before the item count (e.g. "You still have" or "Il reste").
+      default: "You still have"
+      selector:
+        text: {}
+    singular_word:
+      name: Singular item word
+      description: Word used when count is 1 (e.g. "item" or "article").
+      default: "item"
+      selector:
+        text: {}
+    plural_word:
+      name: Plural item word
+      description: Word used when count is > 1 (e.g. "items" or "articles").
+      default: "items"
+      selector:
+        text: {}
+    message_suffix:
+      name: Message suffix
+      description: Text after the item word (e.g. "on your shopping list." or "sur la liste de courses.").
+      default: "on your shopping list."
+      selector:
+        text: {}
+
+variables:
+  shopping_list_entity: !input shopping_list
+  notify_action: !input notify_service
+  dash_path: !input dashboard_path
+  title_prefix: !input notification_title_prefix
+  btn_label: !input open_button_label
+  msg_prefix: !input message_prefix
+  word_one: !input singular_word
+  word_many: !input plural_word
+  msg_suffix: !input message_suffix
+
+triggers:
+  - trigger: zone
+    entity_id: !input person_entity
+    zone: !input store_zones
+    event: enter
+
+conditions:
+  - condition: numeric_state
+    entity_id: !input shopping_list
+    above: 0
+
+actions:
+  - variables:
+      nb: "{{ states(shopping_list_entity) | int(0) }}"
+      store_name: "{{ trigger.zone.attributes.friendly_name | default(trigger.zone.name | default('Store')) }}"
+      msg_body: "{{ msg_prefix }} {{ nb }} {{ word_one if nb == 1 else word_many }} {{ msg_suffix }}"
+
+  - action: "{{ notify_action }}"
+    data:
+      title: "{{ title_prefix }} — {{ store_name }}"
+      message: "{{ msg_body }}"
+      data:
+        tag: smart_shopping_reminder
+        clickAction: "{{ dash_path }}"
+        url: "{{ dash_path }}"
+        actions:
+          - action: URI
+            title: "{{ btn_label }}"
+            uri: "{{ dash_path }}"
+
+mode: parallel
+max: 4
