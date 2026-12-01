@@ -1,0 +1,205 @@
+aisle_prefix,item,frequency
+01-Misc,Batteries 🔋,
+01-Misc,Light bulbs 💡,
+01-Misc,Candles 🕯️,
+01-Misc,Matches / lighter 🔥,
+01-Misc,Glue 📎,
+01-Misc,Adhesive tape 🩹,
+01-Misc,Stationery / office supplies ✏️,
+01-Misc,Kitchen utensils 🍳,
+01-Misc,Coffee filters ☕,
+01-Misc,Freezer bags 🧊,
+02-Pets,Dry pet food 🐾,
+02-Pets,Wet pet food 🥫,
+02-Pets,Pet treats 🦴,
+02-Pets,Cat litter 🐱,
+02-Pets,Waste bags 🐕,
+03-Cleaning,Laundry detergent 🧺,Monthly
+03-Cleaning,Fabric softener 🧺,
+03-Cleaning,Stain remover 🧺,
+03-Cleaning,Dish soap 🫧,Monthly
+03-Cleaning,Dishwasher tablets 🍽️,Monthly
+03-Cleaning,Dishwasher salt 🧂,
+03-Cleaning,Rinse aid ✨,
+03-Cleaning,Sponges 🧽,Monthly
+03-Cleaning,Trash bags 🗑️,Monthly
+03-Cleaning,Paper towels 🧻,Monthly
+03-Cleaning,Cling film 📦,
+03-Cleaning,Baking paper 📜,
+03-Cleaning,Aluminum foil 🪙,
+03-Cleaning,Floor cleaner 🧹,
+03-Cleaning,Glass cleaner 🪟,
+03-Cleaning,Toilet cleaner 🚽,
+03-Cleaning,Bleach 🧪,
+03-Cleaning,White vinegar 🧴,
+04-Hygiene,Shower gel 🧴,Monthly
+04-Hygiene,Hand soap 🧼,Monthly
+04-Hygiene,Shampoo 🧴,Monthly
+04-Hygiene,Conditioner 🧴,
+04-Hygiene,Toothpaste 🪥,Monthly
+04-Hygiene,Toothbrushes 🪥,
+04-Hygiene,Deodorant 💨,
+04-Hygiene,Razors 🪒,
+04-Hygiene,Shaving foam 🪒,
+04-Hygiene,Cotton pads ☁️,
+04-Hygiene,Tissues 🧻,Monthly
+04-Hygiene,Toilet paper 🧻,Monthly
+04-Hygiene,Moisturizer 🧴,
+04-Hygiene,Bandages 🩹,
+04-Hygiene,Sunscreen ☀️,
+05-Drinks,Still water 💧,Weekly
+05-Drinks,Sparkling water 🫧,Weekly
+05-Drinks,Fruit juice 🧃,
+05-Drinks,Cola 🥤,Monthly
+05-Drinks,Iced tea 🧋,Monthly
+05-Drinks,Orange soda 🍊,Monthly
+05-Drinks,Lemonade 🍋,
+05-Drinks,Beers 🍺,
+05-Drinks,Cider 🍎,
+05-Drinks,Red wine 🍷,
+05-Drinks,White wine 🥂,
+05-Drinks,Rosé wine 🍷,
+05-Drinks,Sparkling wine 🍾,
+06-Organic,Oat milk 🌾,
+06-Organic,Almond milk 🌰,
+06-Organic,Soy milk 🌱,
+06-Organic,Chia seeds 🌱,
+06-Organic,Flax seeds 🌱,
+06-Organic,Pumpkin seeds 🎃,
+06-Organic,Rice cakes 🍘,
+06-Organic,Gluten-free products 🌾,
+06-Organic,Tofu 🧈,
+06-Organic,Asian sauces 🥢,
+06-Organic,Tex-Mex sauces 🌮,
+06-Organic,Coconut milk 🥥,
+06-Organic,Noodles 🍜,
+06-Organic,World spices 🌶️,
+07-Sweet,Coffee (beans / ground / pods) ☕,Monthly
+07-Sweet,Tea 🍵,
+07-Sweet,Herbal tea 🫖,
+07-Sweet,Hot chocolate powder 🍫,
+07-Sweet,UHT milk 🥛,Weekly
+07-Sweet,Breakfast cereal 🥣,Monthly
+07-Sweet,Granola / muesli 🥣,
+07-Sweet,Jam 🍓,
+07-Sweet,Honey 🍯,
+07-Sweet,Chocolate spread 🍫,
+07-Sweet,Sugar 🍬,Monthly
+07-Sweet,Cookies 🍪,
+07-Sweet,Biscuits 🧁,Monthly
+07-Sweet,Chocolate bars 🍫,
+07-Sweet,Applesauce 🍎,
+07-Sweet,Nuts & dried fruit 🥜,
+07-Sweet,Baking powder / yeast 🧁,
+07-Sweet,Vanilla sugar 🍬,
+08-Pantry,Pasta 🍝,Monthly
+08-Pantry,Rice 🍚,Monthly
+08-Pantry,Couscous 🌾,
+08-Pantry,Lentils 🫘,
+08-Pantry,Chickpeas 🫘,
+08-Pantry,Flour 🌾,
+08-Pantry,Canned vegetables 🥫,
+08-Pantry,Canned tomatoes 🍅,
+08-Pantry,Canned tuna 🐟,
+08-Pantry,Canned sardines 🐟,
+08-Pantry,Canned corn 🌽,
+08-Pantry,Tomato sauce 🍅,
+08-Pantry,Pesto 🌿,
+08-Pantry,Soy sauce 🥢,
+08-Pantry,Mayonnaise 🫙,
+08-Pantry,Mustard 🫙,
+08-Pantry,Ketchup 🍅,
+08-Pantry,Olive oil 🫒,Monthly
+08-Pantry,Sunflower oil 🌻,
+08-Pantry,Vinegar 🍾,
+08-Pantry,Salt 🧂,
+08-Pantry,Pepper 🌶️,
+08-Pantry,Spices 🌶️,
+08-Pantry,Stock cubes / broth 🍲,
+08-Pantry,Soup 🥣,
+08-Pantry,Potato chips 🥔,
+08-Pantry,Olives 🫒,
+08-Pantry,Peanuts 🥜,
+09-Dairy,Eggs 🥚,Weekly
+09-Dairy,Plain yogurt 🥛,Weekly
+09-Dairy,Fruit yogurt 🍓,
+09-Dairy,Cottage cheese / quark 🥣,
+09-Dairy,Custard / desserts 🍮,
+09-Dairy,Fresh milk 🥛,
+09-Dairy,Fresh juice 🧃,
+10-Cheese,Cheddar / Comté 🧀,Weekly
+10-Cheese,Grated cheese 🧀,
+10-Cheese,Camembert / Brie 🧀,
+10-Cheese,Goat cheese 🧀,
+10-Cheese,Blue cheese 🧀,
+10-Cheese,Mozzarella 🧀,
+10-Cheese,Parmesan 🧀,
+10-Cheese,Mascarpone 🧀,
+10-Cheese,Unsalted butter 🧈,
+10-Cheese,Salted butter 🧈,Weekly
+10-Cheese,Heavy cream 🥛,Weekly
+11-Deli,Cooked ham 🍖,Weekly
+11-Deli,Cured ham / prosciutto 🥓,
+11-Deli,Bacon / lardons 🥓,
+11-Deli,Salami / dry sausage 🍖,
+11-Deli,Chorizo 🌶️,
+11-Deli,Fresh pizza 🍕,
+11-Deli,Quiche / savory tart 🥧,
+11-Deli,Ready-made salad 🥗,
+11-Deli,Fresh pasta 🍝,
+11-Deli,Puff pastry 🥧,
+11-Deli,Shortcrust pastry 🥧,
+12-Seafood,Fresh salmon 🐟,
+12-Seafood,Smoked salmon 🐟,
+12-Seafood,Cod 🐟,
+12-Seafood,Trout 🐟,
+12-Seafood,Shrimp / prawns 🦐,
+12-Seafood,Mussels 🦪,
+12-Seafood,Scallops 🐚,
+13-Meat,Beef steaks 🥩,
+13-Meat,Ground beef 🥩,
+13-Meat,Pork chops 🍖,
+13-Meat,Pork tenderloin 🍖,
+13-Meat,Lamb 🍖,
+13-Meat,Whole chicken 🍗,
+13-Meat,Chicken breasts 🍗,Weekly
+13-Meat,Chicken thighs 🍗,
+13-Meat,Turkey 🦃,
+13-Meat,Sausages 🌭,
+14-Bakery,Baguette 🥖,Weekly
+14-Bakery,Sourdough bread 🍞,
+14-Bakery,Wholemeal bread 🍞,
+14-Bakery,Sliced bread 🍞,
+14-Bakery,Burger buns 🍔,
+14-Bakery,Brioche 🥐,Weekly
+14-Bakery,Croissants 🥐,
+15-Produce,Apples 🍎,Weekly
+15-Produce,Bananas 🍌,Weekly
+15-Produce,Pears 🍐,
+15-Produce,Citrus fruit 🍊,
+15-Produce,Lemons 🍋,Weekly
+15-Produce,Strawberries 🍓,
+15-Produce,Seasonal fruit 🍑,
+15-Produce,Tomatoes 🍅,Weekly
+15-Produce,Salad greens 🥬,Weekly
+15-Produce,Cucumbers 🥒,Weekly
+15-Produce,Carrots 🥕,Weekly
+15-Produce,Potatoes 🥔,
+15-Produce,Onions 🧅,
+15-Produce,Shallots 🧅,
+15-Produce,Garlic 🧄,
+15-Produce,Zucchini 🥒,
+15-Produce,Bell peppers 🫑,
+15-Produce,Mushrooms 🍄,
+15-Produce,Avocados 🥑,
+15-Produce,Fresh herbs (parsley / basil / chives) 🌿,
+16-Frozen,Frozen green beans 🫛,
+16-Frozen,Frozen peas 🫛,
+16-Frozen,Frozen spinach 🥬,
+16-Frozen,Frozen veggie mix 🥦,
+16-Frozen,Frozen fries 🍟,
+16-Frozen,Frozen fish fillets 🐟,
+16-Frozen,Frozen pizza 🍕,
+16-Frozen,Ice cream 🍨,
+16-Frozen,Sorbet 🍧,
+16-Frozen,Ice cubes 🧊,
