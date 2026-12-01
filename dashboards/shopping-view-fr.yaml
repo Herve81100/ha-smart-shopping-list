@@ -1,0 +1,76 @@
+# Vue Lovelace "Sections" prête à copier-coller (Français)
+# Remplacez les entités (todo.courses, todo.historique_courses, zone.supermarche_1, etc.)
+# par vos propres entités Home Assistant.
+
+title: Courses
+path: courses
+icon: mdi:cart-outline
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Liste partagée
+        heading_style: title
+        icon: mdi:cart-outline
+        tap_action:
+          action: navigate
+          navigation_path: /todo?entity_id=todo.courses
+        badges:
+          - type: button
+            icon: mdi:arrow-right
+            tap_action:
+              action: navigate
+              navigation_path: /todo?entity_id=todo.courses
+
+      - type: custom:smart-shopping-card
+        entity: todo.courses
+        history_entity: todo.historique_courses
+        title: Courses — Recherche & Suivi
+        placeholder: Chercher un article (ex. lait, citron, pâtes…)
+        grid_options:
+          columns: full
+          rows: auto
+
+      - type: todo-list
+        title: Courses en cours
+        entity: todo.courses
+        display_order: alpha_asc
+        hide_completed: true
+        hide_section_headers: true
+        hide_create: true
+        grid_options:
+          columns: full
+          rows: auto
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Rappels supermarchés
+        heading_style: title
+        icon: mdi:map-marker-radius-outline
+
+      - type: tile
+        entity: automation.courses_rappel_supermarche
+        name: Rappel à l'arrivée
+        icon: mdi:bell-ring-outline
+        color: green
+        grid_options:
+          columns: full
+
+      - type: tile
+        entity: zone.supermarche_1
+        name: Supermarché 1
+        icon: mdi:cart
+        color: blue
+        grid_options:
+          columns: 6
+
+      - type: tile
+        entity: zone.supermarche_2
+        name: Supermarché 2
+        icon: mdi:cart
+        color: amber
+        grid_options:
+          columns: 6

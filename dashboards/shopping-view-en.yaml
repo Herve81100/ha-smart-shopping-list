@@ -1,0 +1,76 @@
+# Ready-to-paste Lovelace Sections View (English)
+# Replace entity IDs (todo.shopping, todo.shopping_history, zone.supermarket_1, etc.)
+# with your own Home Assistant entities.
+
+title: Shopping
+path: shopping
+icon: mdi:cart-outline
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Shared List
+        heading_style: title
+        icon: mdi:cart-outline
+        tap_action:
+          action: navigate
+          navigation_path: /todo?entity_id=todo.shopping
+        badges:
+          - type: button
+            icon: mdi:arrow-right
+            tap_action:
+              action: navigate
+              navigation_path: /todo?entity_id=todo.shopping
+
+      - type: custom:smart-shopping-card
+        entity: todo.shopping
+        history_entity: todo.shopping_history
+        title: Shopping — Search & Tracking
+        placeholder: Search an item (e.g. milk, lemon, pasta…)
+        grid_options:
+          columns: full
+          rows: auto
+
+      - type: todo-list
+        title: Active Shopping List
+        entity: todo.shopping
+        display_order: alpha_asc
+        hide_completed: true
+        hide_section_headers: true
+        hide_create: true
+        grid_options:
+          columns: full
+          rows: auto
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Supermarket Reminders
+        heading_style: title
+        icon: mdi:map-marker-radius-outline
+
+      - type: tile
+        entity: automation.shopping_supermarket_reminder
+        name: Arrival Reminder
+        icon: mdi:bell-ring-outline
+        color: green
+        grid_options:
+          columns: full
+
+      - type: tile
+        entity: zone.supermarket_1
+        name: Supermarket 1
+        icon: mdi:cart
+        color: blue
+        grid_options:
+          columns: 6
+
+      - type: tile
+        entity: zone.supermarket_2
+        name: Supermarket 2
+        icon: mdi:cart
+        color: amber
+        grid_options:
+          columns: 6
