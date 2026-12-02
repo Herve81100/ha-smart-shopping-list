@@ -2,9 +2,11 @@ blueprint:
   name: "Smart Shopping — Log Purchases to History"
   description: >
     Automatically logs every item checked off in your shopping list (`todo.*`)
-    into a dedicated purchase history list (`todo.*`) with today's date and
-    same-day deduplication. Strips frequency tags ([Weekly], [Monthly], [Hebdo],
-    [Mensuel]) so only the clean product note is archived.
+    into a dedicated purchase history list (`todo.*`) with today's date.
+    Supports summing same-day repeat purchases (`[qty:2]`, `[qty:3]`…) so
+    restock intervals stay accurate, or ignoring same-day duplicates.
+    Strips frequency tags ([Weekly], [Monthly], [Hebdo], [Mensuel]) so only
+    the clean product note is archived.
   domain: automation
   homeassistant:
     min_version: "2024.6.0"
@@ -23,9 +25,23 @@ blueprint:
         entity:
           filter:
             domain: todo
+    same_day_mode:
+      name: Same-day duplicate handling
+      description: >
+        Choose how to handle checking off the same item more than once on the same day.
+        "Increment quantity" updates today's history entry with [qty:2], [qty:3]…
+        "Ignore same-day duplicates" keeps a single entry per item per day.
+      default: increment
+      selector:
+        select:
+          options:
+            - label: "Increment quantity ([qty:2], [qty:3]…)"
+              value: increment
+            - label: "Ignore same-day duplicates"
+              value: ignore
     completion_window_seconds:
       name: Completion lookback window (seconds)
-      description: Only items completed within the last N seconds are logged when the active count drops.
+      description: Maximum age (in seconds) of newly completed items scanned when the active count drops.
       default: 20
       selector:
         number:
@@ -36,7 +52,9 @@ blueprint:
 variables:
   shopping_list_entity: !input shopping_list
   history_list_entity: !input history_list
+  duplicate_mode: !input same_day_mode
   window_seconds: !input completion_window_seconds
+  prev_triggered: "{{ this.attributes.last_triggered }}"
 
 triggers:
   - trigger: state
@@ -71,18 +89,14 @@ actions:
 
   - variables:
       today: "{{ now().strftime('%Y-%m-%d') }}"
-      new_purchases: >
-        {% set hist_items = existing_hist[history_list_entity]['items'] %}
-        {% set already = hist_items
-            | selectattr('due', 'defined')
-            | selectattr('due', 'eq', today)
-            | map(attribute='summary')
-            | list %}
+      recent_completed: >
+        {% set win_start = now() - timedelta(seconds=(window_seconds | int(20))) %}
+        {% set prev_dt = as_datetime(prev_triggered) if prev_triggered is not none else none %}
+        {% set cutoff = prev_dt if (prev_dt is not none and prev_dt > win_start) else win_start %}
         {% set ns = namespace(items=[]) %}
         {% for it in done_items[shopping_list_entity]['items'] %}
           {% if it.completed is defined and it.completed %}
-            {% set age = (now() - as_datetime(it.completed)).total_seconds() %}
-            {% if age <= (window_seconds | int(20)) and it.summary not in already %}
+            {% if as_datetime(it.completed) >= cutoff %}
               {% set ns.items = ns.items + [it] %}
             {% endif %}
           {% endif %}
@@ -90,17 +104,51 @@ actions:
         {{ ns.items }}
 
   - repeat:
-      for_each: "{{ new_purchases }}"
+      for_each: "{{ recent_completed }}"
       sequence:
-        - action: todo.add_item
-          target:
-            entity_id: !input history_list
-          data:
-            item: "{{ repeat.item.summary }}"
-            due_date: "{{ today }}"
-            description: >
+        - variables:
+            clean_note: >
               {{ (repeat.item.description | default('')
-                  | regex_replace('(?i)\\[(hebdo|mensuel|weekly|monthly)\\]', '')).strip() }}
+                  | regex_replace('(?i)\\[(hebdo|mensuel|weekly|monthly)\\]', '')
+                  | regex_replace('(?i)\\[qty:\\d+\\]', '')).strip() }}
+            today_matches: >
+              {{ existing_hist[history_list_entity]['items']
+                  | selectattr('due', 'defined')
+                  | selectattr('due', 'eq', today)
+                  | selectattr('summary', 'eq', repeat.item.summary)
+                  | list }}
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: "{{ today_matches | length == 0 }}"
+              sequence:
+                - action: todo.add_item
+                  target:
+                    entity_id: !input history_list
+                  data:
+                    item: "{{ repeat.item.summary }}"
+                    due_date: "{{ today }}"
+                    description: "{{ clean_note }}"
+            - conditions:
+                - condition: template
+                  value_template: "{{ today_matches | length > 0 and duplicate_mode == 'increment' }}"
+              sequence:
+                - variables:
+                    existing_entry: "{{ today_matches[0] }}"
+                    updated_desc: >
+                      {% set old_desc = existing_entry.description | default('') %}
+                      {% set qty_hits = old_desc | regex_findall('(?i)\\[qty:(\\d+)\\]') %}
+                      {% set cur_qty = (qty_hits[0] | int(1)) if qty_hits else 1 %}
+                      {% set new_qty = cur_qty + 1 %}
+                      {% set base_note = (old_desc | regex_replace('(?i)\\[qty:\\d+\\]', '')).strip() %}
+                      {% set final_note = base_note if base_note else clean_note %}
+                      {{ '[qty:' ~ new_qty ~ ']' ~ (' ' ~ final_note if final_note else '') }}
+                - action: todo.update_item
+                  target:
+                    entity_id: !input history_list
+                  data:
+                    item: "{{ existing_entry.uid }}"
+                    description: "{{ updated_desc }}"
 
 mode: queued
 max: 15
