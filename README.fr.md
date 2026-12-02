@@ -47,7 +47,7 @@ Dans Home Assistant : **Paramètres → Appareils et services → Ajouter une in
 **Home Assistant 2026.11+ (Marketplace natif) :**
 1. Ouvrez **Paramètres → Marketplace → ⋮ (en haut à droite) → Dépôts personnalisés**.
 2. Ajoutez `https://github.com/Herve81100/ha-smart-shopping-list` en catégorie **Tableau de bord (Dashboard)**.
-3. Recherchez **Smart Shopping Card**, cliquez sur **Télécharger** puis rechargez votre navigateur *(le Marketplace lit `hacs.json` et déclare automatiquement la ressource sous `/local/community/...`)* .
+3. Recherchez **Smart Shopping Card**, cliquez sur **Télécharger** puis rechargez votre navigateur *(le Marketplace lit `hacs.json` et déclare automatiquement la ressource sous `/local/community/...`)*.
 
 **Home Assistant < 2026.11 (HACS) :**
 - Mêmes étapes dans **HACS → Interface (Frontend) → ⋮ → Dépôts personnalisés**.
