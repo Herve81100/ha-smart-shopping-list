@@ -2,9 +2,10 @@ blueprint:
   name: "Smart Shopping — Supermarket Arrival Reminder"
   description: >
     Sends a targeted mobile notification when a person arrives at any configured
-    supermarket zone, ONLY if at least one item remains on the shopping list.
-    Tapping the notification (or its action button) opens your shopping view directly.
-    Instantiate once per household member to target each person's phone.
+    supermarket zone, ONLY if at least one item remains on the shopping list and
+    the cooldown period has elapsed. Tapping the notification (or its action
+    button) opens your shopping view directly. Instantiate once per household
+    member to target each person's phone.
   domain: automation
   homeassistant:
     min_version: "2024.6.0"
@@ -37,6 +38,17 @@ blueprint:
       default: notify.mobile_app_my_phone
       selector:
         text: {}
+    cooldown_minutes:
+      name: Notification cooldown (minutes)
+      description: >
+        Minimum time between reminders for this person (prevents duplicate alerts
+        from GPS drift or re-entering the zone shortly after). Set to 0 to disable.
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
     dashboard_path:
       name: Dashboard view path
       description: Lovelace URL path opened when tapping the notification (e.g. /dashboard-home/shopping).
@@ -83,6 +95,7 @@ blueprint:
 variables:
   shopping_list_entity: !input shopping_list
   notify_action: !input notify_service
+  cooldown_min: !input cooldown_minutes
   dash_path: !input dashboard_path
   title_prefix: !input notification_title_prefix
   btn_label: !input open_button_label
@@ -101,6 +114,11 @@ conditions:
   - condition: numeric_state
     entity_id: !input shopping_list
     above: 0
+  - condition: template
+    value_template: >
+      {{ (cooldown_min | int(60)) <= 0
+         or this.attributes.last_triggered is none
+         or (now() - this.attributes.last_triggered).total_seconds() >= ((cooldown_min | int(60)) * 60) }}
 
 actions:
   - variables:
