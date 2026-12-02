@@ -13,13 +13,13 @@
  * License: MIT
  */
 
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.1.0";
 
 const TRANSLATIONS = {
   en: {
     locale: "en",
     csvSep: ",",
-    csvHeader: "Date,Aisle,Item,Note",
+    csvHeader: "Date,Aisle,Item,Qty,Note",
     defaultTitle: "Shopping — Search & Tracking",
     defaultPlaceholder: "Search an item (e.g. milk, lemon, pasta…)",
     errMissingEntity: "Please define an entity (e.g. todo.shopping)",
@@ -71,7 +71,7 @@ const TRANSLATIONS = {
   fr: {
     locale: "fr",
     csvSep: ";",
-    csvHeader: "Date;Rayon;Article;Note",
+    csvHeader: "Date;Rayon;Article;Qté;Note",
     defaultTitle: "Courses — Recherche & Suivi",
     defaultPlaceholder: "Chercher un article (ex. lait, citron, pâtes…)",
     errMissingEntity: "Veuillez définir l'entité (ex. todo.courses)",
@@ -275,6 +275,14 @@ class SmartShoppingCard extends HTMLElement {
     else if (/\[(mensuel|monthly)\]/i.test(raw)) freq = "monthly";
     const note = raw.replace(FREQ_TAG_REGEX, "").trim();
     return { freq, note };
+  }
+
+  _parseHistoryDesc(desc) {
+    const raw = (desc || "").trim();
+    const m = raw.match(/\[qty:(\d+)\]/i);
+    const qty = m ? Math.max(1, parseInt(m[1], 10) || 1) : 1;
+    const note = raw.replace(/\[qty:\d+\]/gi, "").trim();
+    return { qty, note };
   }
 
   _buildDesc(freq, note) {
@@ -651,8 +659,8 @@ class SmartShoppingCard extends HTMLElement {
       const m = (h.summary || "").match(/^(\d{2}-[^:]+?)\s*:\s*(.*)$/);
       const rayon = m ? m[1] : "";
       const art = m ? m[2] : (h.summary || "");
-      const note = h.description || "";
-      lines.push([h.due || "", rayon, art, note].map(escCell).join(sep));
+      const { qty, note } = this._parseHistoryDesc(h.description);
+      lines.push([h.due || "", rayon, art, String(qty), note].map(escCell).join(sep));
     }
     const csv = lines.join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -913,11 +921,12 @@ class SmartShoppingCard extends HTMLElement {
     const weeklyCount = this._items.filter((i) => this._parseDesc(i.description).freq === "weekly").length;
     const monthlyCount = this._items.filter((i) => this._parseDesc(i.description).freq === "monthly").length;
     const distinct = new Set(filtered.map((h) => h.summary)).size;
+    const totalUnits = filtered.reduce((acc, h) => acc + this._parseHistoryDesc(h.description).qty, 0);
 
     const kpis = document.createElement("div");
     kpis.className = "kpis";
     kpis.innerHTML = `
-      <div class="kpi"><div class="kpi-val">${filtered.length}</div><div class="kpi-lbl">${this._esc(t.kpiPurchases(this._periodDays))}</div></div>
+      <div class="kpi"><div class="kpi-val">${totalUnits}</div><div class="kpi-lbl">${this._esc(t.kpiPurchases(this._periodDays))}</div></div>
       <div class="kpi"><div class="kpi-val">${distinct}</div><div class="kpi-lbl">${this._esc(t.kpiDistinct)}</div></div>
       <div class="kpi"><div class="kpi-val">${weeklyCount} / ${monthlyCount}</div><div class="kpi-lbl">${this._esc(t.kpiFreqs)}</div></div>
     `;
@@ -934,18 +943,24 @@ class SmartShoppingCard extends HTMLElement {
 
     const byItem = new Map();
     for (const h of filtered) {
-      const arr = byItem.get(h.summary) || [];
-      if (h.due) arr.push(Date.parse(h.due + "T12:00:00"));
-      byItem.set(h.summary, arr);
+      const entry = byItem.get(h.summary) || { count: 0, dates: [] };
+      const { qty } = this._parseHistoryDesc(h.description);
+      entry.count += qty;
+      if (h.due) {
+        const ts = Date.parse(h.due + "T12:00:00");
+        if (!isNaN(ts)) entry.dates.push(ts);
+      }
+      byItem.set(h.summary, entry);
     }
     const top = Array.from(byItem.entries())
-      .map(([summary, dates]) => {
+      .map(([summary, { count, dates }]) => {
         dates.sort((a, b) => a - b);
         let avg = null;
-        if (dates.length >= 2) {
-          avg = Math.round((dates[dates.length - 1] - dates[0]) / ((dates.length - 1) * 86400000));
+        if (count >= 2 && dates.length >= 2) {
+          const spanDays = (dates[dates.length - 1] - dates[0]) / 86400000;
+          if (spanDays > 0) avg = Math.max(1, Math.round(spanDays / (count - 1)));
         }
-        return { summary, count: dates.length, avg };
+        return { summary, count, avg };
       })
       .sort((a, b) => b.count - a.count || a.summary.localeCompare(b.summary, t.locale))
       .slice(0, 8);
@@ -991,11 +1006,15 @@ class SmartShoppingCard extends HTMLElement {
         dh.textContent = d;
         list.appendChild(dh);
       }
+      const { qty, note } = this._parseHistoryDesc(h.description);
+      const metaParts = [];
+      if (qty > 1) metaParts.push(`×${qty}`);
+      if (note) metaParts.push(`📝 ${this._esc(note)}`);
       const row = document.createElement("div");
       row.className = "stat-row";
       row.innerHTML = `
         <span>${this._esc(h.summary)}</span>
-        ${h.description ? `<span class="stat-meta">📝 ${this._esc(h.description)}</span>` : ""}
+        ${metaParts.length ? `<span class="stat-meta">${metaParts.join(" · ")}</span>` : ""}
       `;
       list.appendChild(row);
     }
