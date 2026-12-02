@@ -1,6 +1,6 @@
 # 🛒 Liste de courses intelligente pour Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace / HACS](https://img.shields.io/badge/HA%20Marketplace%20%2F%20HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![Licence : MIT](https://img.shields.io/badge/Licence-MIT-green.svg)](LICENSE)
 
 > 🇬🇧 **[Read the English documentation (README.md)](README.md)**
@@ -29,8 +29,8 @@ Cette approche repose sur une astuce simple **100 % native Home Assistant** :
    - **📊 Suivi** : indicateurs sur 7 j / 30 j / Tout, top des articles les plus achetés avec intervalle moyen entre deux achats, historique chronologique et **export CSV en 1 clic**.
    - **🌍 Bilingue FR / EN automatique** selon la langue de Home Assistant.
 3. **Deux Blueprints prêts à importer**
-   - **Journalisation des achats** : dès qu'un article est coché en rayon dans `todo.courses`, il est archivé automatiquement dans `todo.historique_courses` avec la date du jour (sans doublon quotidien).
-   - **Rappel géolocalisé au supermarché** : notifie *uniquement* la personne qui arrive dans une zone magasin s'il reste au moins 1 article à acheter, avec un bouton qui ouvre directement la vue Courses sur le téléphone.
+   - **Journalisation des achats** : dès qu'un article est coché en rayon dans `todo.courses`, il est archivé automatiquement dans `todo.historique_courses` avec la date du jour — avec cumul des quantités en cas d'achats multiples le même jour (`[qty:2]`, `[qty:3]`…) pour préserver la justesse des intervalles, ou mode déduplication simple au choix.
+   - **Rappel géolocalisé au supermarché** : notifie *uniquement* la personne qui arrive dans une zone magasin s'il reste au moins 1 article à acheter, avec un **délai de refroidissement configurable** (cooldown, 60 min par défaut) contre les rebonds GPS et un bouton qui ouvre directement la vue Courses sur le téléphone.
 
 ---
 
@@ -42,11 +42,15 @@ Dans Home Assistant : **Paramètres → Appareils et services → Ajouter une in
 1. `Courses` → `todo.courses` (catalogue + courses en cours)
 2. `Historique courses` → `todo.historique_courses` (journal des achats)
 
-### Étape 2 — Installer la carte via HACS
+### Étape 2 — Installer la carte via le Marketplace Home Assistant (ou HACS)
 
-1. Ouvrez **HACS → Interface (Frontend) → ⋮ → Dépôts personnalisés**.
+**Home Assistant 2026.11+ (Marketplace natif) :**
+1. Ouvrez **Paramètres → Marketplace → ⋮ (en haut à droite) → Dépôts personnalisés**.
 2. Ajoutez `https://github.com/Herve81100/ha-smart-shopping-list` en catégorie **Tableau de bord (Dashboard)**.
-3. Installez **Smart Shopping Card** puis rechargez la page.
+3. Recherchez **Smart Shopping Card**, cliquez sur **Télécharger** puis rechargez votre navigateur *(le Marketplace lit `hacs.json` et déclare automatiquement la ressource sous `/local/community/...`)* .
+
+**Home Assistant < 2026.11 (HACS) :**
+- Mêmes étapes dans **HACS → Interface (Frontend) → ⋮ → Dépôts personnalisés**.
 
 *(Alternative manuelle : copiez `smart-shopping-card.js` dans `/config/www/` puis déclarez `/local/smart-shopping-card.js` comme module JavaScript dans **Paramètres → Tableaux de bord → Ressources**.)*
 
