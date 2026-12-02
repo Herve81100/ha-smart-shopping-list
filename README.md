@@ -1,6 +1,6 @@
 # 🛒 Smart Shopping List for Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace / HACS](https://img.shields.io/badge/HA%20Marketplace%20%2F%20HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > 🇫🇷 **[Lire la documentation en français (README.fr.md)](README.fr.md)**
@@ -29,8 +29,8 @@ This kit relies on one simple idea using **100% native Home Assistant Local To-d
    - **📊 Tracking tab**: purchase KPIs (7d / 30d / All), top most-bought items with average purchase interval, chronological purchase log, and **1-click CSV export**.
    - **🌍 Built-in EN / FR localization** (auto-detected from your Home Assistant language).
 3. **Two ready-to-import Blueprints**
-   - **Purchase Logger**: whenever you check an item off in the store, it is automatically archived into `todo.shopping_history` with today's date (same-day deduplicated).
-   - **Geofenced Store Reminder**: notifies *only* the household member entering a supermarket zone if at least 1 item remains on the list, with a notification button opening the shopping view directly.
+   - **Purchase Logger**: whenever you check an item off in the store, it is automatically archived into `todo.shopping_history` with today's date — summing same-day repeat purchases (`[qty:2]`, `[qty:3]`…) so restock intervals stay accurate (or optionally ignoring same-day duplicates).
+   - **Geofenced Store Reminder**: notifies *only* the household member entering a supermarket zone if at least 1 item remains on the list, with a configurable cooldown (default 60 min) to avoid GPS drift duplicates and a button opening the shopping view directly.
 
 ---
 
@@ -58,11 +58,15 @@ In Home Assistant, go to **Settings → Devices & Services → Add Integration �
 1. `Shopping` → `todo.shopping` (catalog + active list)
 2. `Shopping History` → `todo.shopping_history` (purchase journal)
 
-### Step 2 — Install the card via HACS
+### Step 2 — Install the card via Home Assistant Marketplace (or HACS)
 
-1. Open **HACS → Frontend → ⋮ (top right) → Custom repositories**.
-2. Add `https://github.com/Herve81100/ha-smart-shopping-list` with category **Dashboard** (or **Lovelace**).
-3. Install **Smart Shopping Card** and reload your browser.
+**Home Assistant 2026.11+ (native Marketplace):**
+1. Open **Settings → Marketplace → ⋮ (top right) → Custom repositories**.
+2. Add `https://github.com/Herve81100/ha-smart-shopping-list` with category **Dashboard**.
+3. Search for **Smart Shopping Card**, click **Download**, and reload your browser *(Marketplace reads `hacs.json` and registers `/local/community/...` automatically)*.
+
+**Home Assistant < 2026.11 (legacy HACS):**
+- Same steps under **HACS → Frontend → ⋮ → Custom repositories** (category **Dashboard** / **Lovelace**).
 
 *(Manual alternative: copy `smart-shopping-card.js` to `/config/www/` and add `/local/smart-shopping-card.js` as a JavaScript Module in **Settings → Dashboards → Resources**.)*
 
